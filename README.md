@@ -55,8 +55,7 @@ The image tag and the git tag are the same build: `pod-crabbox:<tag>` names
 - `charly.yml` — the `pod-crabbox` image (CachyOS base + the lease contract).
 - `candy/crabbox-guest/` — the `/crabbox` contract candy: the entrypoint, the
   shared bootstrap, the readiness hook, the systemd oneshot and the SSH drop-in.
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
-- `CHANGELOG/` — per-CalVer history.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 
 ## Related
 
