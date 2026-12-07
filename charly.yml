@@ -54,7 +54,9 @@ pod-crabbox:
 # exiting 0 — was unproven.
 #
 # The venue is a disposable pod built from the image under review. The bed is
-# disposable, so its container and its input volume are torn down with it.
+# disposable, so its container is torn down with it. The `/crabbox` inputs live in
+# the container: no candy declares a volume there, and the plan writes and resets
+# them itself on every pass.
 #
 # This bed deliberately does NOT claim the containerd substrate: in the pinned
 # toolchain (charly v2026.307.1232) a `pod:` deploy's `engine:` selector is not
@@ -89,9 +91,6 @@ check-pod-crabbox-lease:
         lifecycle: test
         description: >-
             R10 witness for the pod-crabbox lease base image: a disposable container built from the image runs its direct-mode entrypoint, and the bed drives the whole `/crabbox` contract in three steps — ABSENCE (no authorized_keys, the key is refused), PERFORM (the image's shared bootstrap consumes authorized_keys, lease.env and bootstrap.sh), and PRESENCE (public-key SSH as `crabbox` on 2222, passwordless sudo, and `/usr/local/libexec/crabbox/ready` exiting 0). A missing entrypoint, listener, login user, sudo grant, bootstrap or readiness hook fails the presence step; a venue that is not answering fails the absence step instead of reading as "nothing applied yet". The containerd lease leg remains plugin-crabbox's `check-crabbox-containerd-e2e` bed.
-        volume:
-            - name: lease-inputs
-              type: volume
         plan:
             - check: absence — no authorized_keys are applied and the freshly generated key is refused
               id: lease-contract-absent-before-bootstrap
@@ -102,9 +101,8 @@ check-pod-crabbox-lease:
                 command: |
                     set -euo pipefail
                     # Reset whatever an earlier pass left behind: the plan runs at
-                    # deploy-add AND at every check-live, and after `charly update`
-                    # the container is rebuilt while the named input volume survives.
-                    # The bed must measure its OWN perform, never a leftover one.
+                    # deploy-add AND at every check-live. The bed must measure its OWN
+                    # perform, never a leftover one.
                     rm -f /crabbox/authorized_keys /crabbox/lease.env /crabbox/bootstrap.sh
                     # The contract user's home is the passwd entry's field, never a
                     # hardcoded /home/crabbox: this base adopts uid 1000 from the
