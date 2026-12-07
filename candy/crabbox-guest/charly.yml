@@ -35,8 +35,9 @@ crabbox-guest:
                     - openssl
                     - shadow
                     - procps-ng
-        port:
-            - 2222
+        provide:
+            endpoint:
+                port-2222: {port: 2222}
         plan:
             - run: create the lease login user (uid 1000) with bash
               command: |
@@ -101,30 +102,24 @@ crabbox-guest:
               id: crabbox-guest-binaries
               exit_status: 0
               command: >-
-                  test -x /usr/sbin/sshd &&
-                  test -x /usr/local/bin/crabbox-lease-init &&
-                  test -x /usr/local/libexec/crabbox/bootstrap.sh &&
-                  test -x /usr/local/libexec/crabbox/ready
+                test -x /usr/sbin/sshd && test -x /usr/local/bin/crabbox-lease-init && test -x /usr/local/libexec/crabbox/bootstrap.sh && test -x /usr/local/libexec/crabbox/ready
             - check: the lease user is uid 1000, named crabbox, with bash
               id: crabbox-guest-user
               exit_status: 0
               command: >-
-                  test "$(getent passwd 1000 | cut -d: -f1)" = crabbox &&
-                  getent passwd 1000 | cut -d: -f7 | grep -qx /bin/bash
+                test "$(getent passwd 1000 | cut -d: -f1)" = crabbox && getent passwd 1000 | cut -d: -f7 | grep -qx /bin/bash
             - check: the SSH contract drop-in names port 2222 and disables password auth
               id: crabbox-guest-sshd-config
               exit_status: 0
               command: >-
-                  grep -qx 'Port 2222' /etc/ssh/sshd_config.d/99-crabbox.conf &&
-                  grep -qx 'PasswordAuthentication no' /etc/ssh/sshd_config.d/99-crabbox.conf
+                grep -qx 'Port 2222' /etc/ssh/sshd_config.d/99-crabbox.conf && grep -qx 'PasswordAuthentication no' /etc/ssh/sshd_config.d/99-crabbox.conf
             - check: sshd parses its effective configuration
               id: crabbox-guest-sshd-parse
               exit_status: 0
               command: >-
-                  /usr/sbin/sshd -t
+                /usr/sbin/sshd -t
             - check: the systemd bootstrap oneshot is installed and names the shared bootstrap
               id: crabbox-guest-bootstrap-unit
               exit_status: 0
               command: >-
-                  grep -qx 'ExecStart=/usr/local/libexec/crabbox/bootstrap.sh'
-                  /etc/systemd/system/crabbox-bootstrap.service
+                grep -qx 'ExecStart=/usr/local/libexec/crabbox/bootstrap.sh' /etc/systemd/system/crabbox-bootstrap.service
