@@ -3,14 +3,9 @@
 #
 # THE REF IS THE REUSABLE'S MERGED `main` (`d5fb8ac1ab20`, tag `v2026.307.0153`).
 #
-# WHY THIS TRIGGERS ON `workflow_run`, NOT `push: tags`. It used to listen on
-# `push: tags: ['v*']` and it NEVER FIRED: this repo merged and tagged
-# (`v2026.307.1759` at `1b9a9c06`) and produced zero image runs — every `image` run on
-# record is `pull_request` (opencharly/.github#277). The reason is stated in the org's own
-# working workflow, `charly/.github/workflows/release-binary.yml`: tag-on-merge creates tags
-# via the REST API (`git.createRef`), which does NOT emit a push event, so a `push: tags`
-# listener cannot see them. `release-binary` chains off tag-on-merge COMPLETION instead —
-# "the ONE trigger whose event delivery is proven" — and this caller now does the same.
+# ONE TRIGGER FOR A RELEASE: the `tag-on-merge` completion (`workflow_run`). tag-on-merge creates
+# every tag with the org App, so the tag's push would fire `push: tags` too; this caller does not
+# listen to it, so one merge starts one publish (the reusable's own rule, image-build.yml).
 #
 # WHAT EACH EVENT DOES:
 #   workflow_run (tag-on-merge completed, success) → build and PUBLISH the newest `v*` tag
